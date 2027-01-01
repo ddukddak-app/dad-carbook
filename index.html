@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#14213D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="우리아빠 차계부">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <title>우리아빠 차계부</title>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --card: #FFFFFF;
+      --navy: #14213D;
+      --yellow: #FCA311;
+      --blue: #1D4ED8;
+      --blue-bg: #EFF6FF;
+      --red: #C81E1E;
+      --red-bg: #FEF2F2;
+      --green: #0F766E;
+      --green-bg: #ECFDF5;
+      --line: #E5E0D5;
+      --muted: #6B655B;
+      --text: #1B1A17;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+    }
+    /* 상단 히어로 */
+    .hero {
+      background: linear-gradient(145deg, #14213D 0%, #1F325C 100%);
+      color: #FFFFFF;
+      border-radius: 22px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 10px 26px rgba(20, 33, 61, 0.22);
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--yellow);
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: rgba(255,255,255,0.72);
+      margin-top: 1px;
+    }
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.12);
+      padding: 5px 8px;
+      border-radius: 12px;
+    }
+    .month-btn {
+      border: 0;
+      background: rgba(255,255,255,0.16);
+      color: #FFF;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .month-label {
+      font-size: 14px;
+      font-weight: 800;
+      min-width: 72px;
+      text-align: center;
+    }
+    .net-label {
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.78);
+      margin-bottom: 3px;
+    }
+    .net-value {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #FFE08A;
+      margin-bottom: 12px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+    .stat-k {
+      font-size: 11px;
+      color: rgba(255,255,255,0.72);
+      margin-bottom: 3px;
+    }
+    .stat-v {
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* 메인 액션 버튼 */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 12px;
+    }
+    .btn-exp-cam {
+      border: 0;
+      border-radius: 16px;
+      padding: 15px 10px;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(220, 38, 38, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-exp-cam:disabled { opacity: 0.6; cursor: wait; }
+    .btn-cam {
+      border: 0;
+      border-radius: 16px;
+      padding: 15px 10px;
+      background: var(--yellow);
+      color: #14213D;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(252, 163, 17, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-cam:disabled { opacity: 0.6; cursor: wait; }
+    .btn-add {
+      grid-column: 1 / -1;
+      border: 1.5px solid var(--navy);
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: #FFF;
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ocr-hint {
+      margin: 8px 2px 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ocr-badge {
+      color: var(--green);
+      font-weight: 700;
+    }
+    .share-link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--navy);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    /* 보기 전환 */
+    .view-bar {
+      display: flex;
+      gap: 6px;
+      margin: 14px 0 10px;
+      background: #EAE4D9;
+      padding: 4px;
+      border-radius: 13px;
+    }
+    .view-btn {
+      flex: 1;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+    }
+    .view-btn.active {
+      background: #FFF;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    /* 달력 (삼성 위젯형) */
+    .cal-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 10px 6px 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      border: 1px solid var(--line);
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .cal-weekdays div:first-child { color: #D94848; }
+    .cal-weekdays div:last-child { color: #2563EB; }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+    .cal-cell {
+      min-height: 76px;
+      border-bottom: 1px solid #EFEAE0;
+      padding: 5px 2px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      background: transparent;
+      border-left: 0;
+      border-right: 0;
+      border-top: 0;
+      font-family: inherit;
+    }
+    .cal-cell.other { opacity: 0.34; }
+    .cal-cell.today .cal-num {
+      background: var(--navy);
+      color: #FFF;
+    }
+    .cal-cell.sun .cal-num { color: #D94848; }
+    .cal-cell.sat .cal-num { color: #2563EB; }
+    .cal-cell.today .cal-num { color: #FFF; }
+    .cal-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .cal-inc {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--blue);
+      background: var(--blue-bg);
+      padding: 1px 4px;
+      border-radius: 5px;
+      line-height: 1.25;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cal-exp {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--red);
+      background: var(--red-bg);
+      padding: 1px 4px;
+      border-radius: 5px;
+      line-height: 1.25;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    /* 목록 */
+    .list-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .entry-card {
+      background: #FFF;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .entry-left { min-width: 0; }
+    .entry-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 3px;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .tag.income { background: var(--blue-bg); color: var(--blue); }
+    .tag.expense { background: var(--red-bg); color: var(--red); }
+    .entry-date { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+    .entry-cat { font-size: 16px; font-weight: 800; color: var(--text); }
+    .entry-memo { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .entry-amt {
+      font-size: 17px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .entry-amt.income { color: var(--blue); }
+    .entry-amt.expense { color: var(--red); }
+    .empty {
+      background: #FFF;
+      border: 1px dashed #D3CBBD;
+      border-radius: 16px;
+      padding: 30px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+    /* 모달 */
+    .backdrop[hidden] { display: none !important; }
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #FFF;
+      border-radius: 22px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 22px 50px rgba(0,0,0,0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+    .x-btn {
+      border: 0;
+      background: #F1ECE3;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 15px;
+      font-weight: 800;
+      color: #575046;
+      cursor: pointer;
+    }
+    .type-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .type-btn {
+      border: 1.5px solid var(--line);
+      background: #FFF;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .type-btn.active.income {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+    .type-btn.active.expense {
+      border-color: var(--red);
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .cat-chip {
+      border: 1px solid var(--line);
+      background: #FBF9F5;
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cat-chip.active {
+      background: var(--navy);
+      color: #FFF;
+      border-color: var(--navy);
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field input {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+    .night-tip {
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      color: #92400E;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .night-tip button {
+      border: 0;
+      background: #F59E0B;
+      color: #FFF;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ocr-preview {
+      background: var(--green-bg);
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .save-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 15px;
+      background: var(--navy);
+      color: #FFF;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .del-btn {
+      width: 100%;
+      border: 1px solid #FCA5A5;
+      border-radius: 12px;
+      padding: 11px;
+      background: #FEF2F2;
+      color: #B91C1C;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #14213D;
+      color: #FFF;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      z-index: 2000;
+      white-space: nowrap;
+    }
+    .toast[hidden] { display: none !important; }
+    .day-summary {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #F6F3EC;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="brand-icon">🚕</div>
+          <div>
+            <h1>우리아빠 차계부</h1>
+            <div class="brand-sub">미터기 사진 한 장으로 자동 정산</div>
+          </div>
+        </div>
+        <div class="month-nav">
+          <button type="button" class="month-btn" id="prevMonthBtn">‹</button>
+          <span class="month-label" id="monthLabel">2027.01</span>
+          <button type="button" class="month-btn" id="nextMonthBtn">›</button>
+        </div>
+      </div>
+
+      <div class="net-label">이번 달 순수익 (수입 − 지출)</div>
+      <div class="net-value" id="netValue">0원</div>
+
+      <div class="hero-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="stat-box">
+          <div class="stat-k" id="incAvgLabel">월 수입 (평균 0원)</div>
+          <div class="stat-v" id="incomeValue">0원</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k" id="expAvgLabel">월 지출 (평균 0원)</div>
+          <div class="stat-v" id="expenseValue">0원</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <input type="file" id="meterInput" accept="image/*" hidden>
+      <input type="file" id="receiptInput" accept="image/*" hidden>
+      <button type="button" class="btn-cam" id="meterBtn">📷 마감 사진(수입)</button>
+      <button type="button" class="btn-exp-cam" id="receiptBtn">🧾 영수증(지출)</button>
+      <button type="button" class="btn-add" id="manualBtn">+ 직접 입력 (수입 · 지출)</button>
+    </div>
+    <div class="ocr-hint">
+      <span class="ocr-badge">✓ 미터기 금액·날짜 자동 인식 연결됨</span>
+      <button type="button" class="share-link-btn" id="copyMonthBtn">월 정산 복사</button>
+    </div>
+
+    <div class="view-bar">
+      <button type="button" class="view-btn active" id="tabCalBtn">달력</button>
+      <button type="button" class="view-btn" id="tabListBtn">내역</button>
+    </div>
+
+    <div id="calendarView" class="cal-card">
+      <div class="cal-weekdays">
+        <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <div id="listView" class="list-wrap" hidden></div>
+  </div>
+
+  <!-- 입력/수정 모달 -->
+  <div id="entryBackdrop" class="backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 class="modal-title" id="entryModalTitle">새 내역 입력</h2>
+        <button type="button" class="x-btn" id="closeEntryBtn">✕</button>
+      </div>
+      <div id="ocrPreview" class="ocr-preview" hidden></div>
+      <div id="nightTip" class="night-tip" hidden>
+        <span id="nightTipText">새벽 마감이에요. 전날 운행분인가요?</span>
+        <button type="button" id="shiftPrevDayBtn">전날로 변경</button>
+      </div>
+      <div class="type-row">
+        <button type="button" class="type-btn active income" id="typeIncomeBtn">수입 (일수)</button>
+        <button type="button" class="type-btn expense" id="typeExpenseBtn">지출</button>
+      </div>
+      <div class="chip-row" id="catChips"></div>
+      <div class="field">
+        <label for="entryAmount">금액 (원)</label>
+        <input type="text" id="entryAmount" inputmode="numeric" placeholder="예: 514,800">
+      </div>
+      <div class="field">
+        <label for="entryDate">날짜</label>
+        <input type="date" id="entryDate">
+      </div>
+      <div class="field">
+        <label for="entryMemo">메모 (선택)</label>
+        <input type="text" id="entryMemo" placeholder="예: 야간 마감, LPG 충전 등">
+      </div>
+      <button type="button" class="save-btn" id="saveEntryBtn">저장하기</button>
+      <button type="button" class="del-btn" id="delEntryBtn" hidden>삭제하기</button>
+    </div>
+  </div>
+
+  <!-- 날짜 상세 팝업 -->
+  <div id="dayBackdrop" class="backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 class="modal-title" id="dayModalTitle">날짜 상세</h2>
+        <button type="button" class="x-btn" id="closeDayBtn">✕</button>
+      </div>
+      <div class="day-summary" id="daySummary"></div>
+      <div id="dayEntries" class="list-wrap" style="margin-bottom:12px;"></div>
+      <button type="button" class="save-btn" id="dayAddBtn">+ 이 날짜에 추가하기</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script>
+    const OCR_ENDPOINT = "https://uiyfenqouqjtwzgsrswf.supabase.co/functions/v1/smart-service";
+    const OCR_KEY = "sb_publishable_BtezQPwUyc9UZrM61nb6Qg_qNkp5rtG";
+    const STORAGE_KEY = "dad_carbook_entries_v1";
+
+    const INCOME_CATS = ["일수 입금", "카드·앱", "현금", "기타 수입"];
+    const EXPENSE_CATS = ["충전·주유", "식대", "세차", "정비·오일", "보험·세금", "기타 지출"];
+
+    const $ = (id) => document.getElementById(id);
+    const todayIso = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+    const addDaysIso = (iso, delta) => {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d + delta);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    };
+    const fmtWon = (n) => `${Number(n || 0).toLocaleString("ko-KR")}원`;
+    const fmtShortMan = (n) => {
+      const v = Number(n || 0);
+      if (v >= 10000) return `${(v / 10000).toFixed(v % 10000 === 0 ? 0 : 1)}만`;
+      return v.toLocaleString("ko-KR");
+    };
+
+    let entries = loadEntries();
+    let curYear = new Date().getFullYear();
+    let curMonth = new Date().getMonth() + 1;
+    let curView = "cal";
+    let editingId = null;
+    let formType = "income";
+    let formCat = INCOME_CATS[0];
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [];
+    }
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.hidden = false;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { t.hidden = true; }, 2400);
+    }
+
+    // ── 미터기 텍스트에서 금액·날짜·시간 정확히 추출 ──
+    function parseMeterText(raw) {
+      const text = String(raw || "");
+      let amount = null;
+      // 1순위: 쉼표 포함 숫자 + 원 (예: 514,800원)
+      const wonMatches = [...text.matchAll(/(\d{1,3}(?:,\d{3})+|\d{4,7})\s*원/g)];
+      if (wonMatches.length) {
+        const nums = wonMatches.map((m) => parseInt(m[1].replace(/,/g, ""), 10)).filter((n) => n >= 1000 && n <= 5000000);
+        if (nums.length) amount = Math.max(...nums);
+      }
+      // 2순위: 쉼표 있는 큰 숫자 (원 글자가 잘렸을 때)
+      if (!amount) {
+        const cMatches = [...text.matchAll(/\b(\d{1,3}(?:,\d{3})+)\b/g)];
+        const nums = cMatches.map((m) => parseInt(m[1].replace(/,/g, ""), 10)).filter((n) => n >= 5000 && n <= 5000000);
+        if (nums.length) amount = Math.max(...nums);
+      }
+      // 날짜: 2026년 12월 25일 또는 2026-12-25 / 2026.12.25
+      let date = "";
+      let dm = text.match(/(20\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+      if (!dm) dm = text.match(/(20\d{2})[./-](\d{1,2})[./-](\d{1,2})/);
+      if (dm) {
+        date = `${dm[1]}-${String(dm[2]).padStart(2, "0")}-${String(dm[3]).padStart(2, "0")}`;
+      }
+      // 새벽 시간 감지 (오전 0~6시 또는 00:xx~06:xx)
+      let isEarlyMorning = false;
+      let timeText = "";
+      const amMatch = text.match(/오전\s*(\d{1,2})\s*:\s*(\d{2})/);
+      const hmMatch = text.match(/\b([0-2]?\d):([0-5]\d)\b/);
+      if (amMatch) {
+        const h = parseInt(amMatch[1], 10);
+        timeText = `오전 ${h}:${amMatch[2]}`;
+        if (h === 12 || (h >= 0 && h <= 6)) isEarlyMorning = true;
+      } else if (hmMatch) {
+        const h = parseInt(hmMatch[1], 10);
+        timeText = `${String(h).padStart(2, "0")}:${hmMatch[2]}`;
+        if (h >= 0 && h <= 6) isEarlyMorning = true;
+      }
+      return { amount, date, isEarlyMorning, timeText };
+    }
+
+    function fileToJpegBase64(file, maxSize = 1400) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("read_fail"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("img_fail"));
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.85).replace(/^data:image\/jpeg;base64,/, ""));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ── 지출 영수증 텍스트에서 합계 금액·날짜·카테고리 추출 ──
+    function parseReceiptExpense(raw) {
+      const text = String(raw || "");
+      let amount = null;
+      const totalPatterns = [
+        /(?:합\s*계|총\s*액|결제\s*금액|승인\s*금액|청구\s*금액|받을\s*금액|TOTAL|카드\s*결제)[^\d]{0,16}(\d{1,3}(?:,\d{3})+|\d{3,7})/i,
+        /(\d{1,3}(?:,\d{3})+)\s*원/,
+      ];
+      for (const re of totalPatterns) {
+        const m = text.match(re);
+        if (m) {
+          const n = parseInt(m[1].replace(/,/g, ""), 10);
+          if (n >= 100 && n <= 10000000) { amount = n; break; }
+        }
+      }
+      if (!amount) {
+        const cMatches = [...text.matchAll(/\b(\d{1,3}(?:,\d{3})+)\b/g)];
+        const nums = cMatches.map((m) => parseInt(m[1].replace(/,/g, ""), 10)).filter((n) => n >= 500 && n <= 5000000);
+        if (nums.length) amount = Math.max(...nums);
+      }
+      let date = "";
+      let dm = text.match(/(20\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+      if (!dm) dm = text.match(/(20\d{2})[./-](\d{1,2})[./-](\d{1,2})/);
+      if (dm) date = `${dm[1]}-${String(dm[2]).padStart(2, "0")}-${String(dm[3]).padStart(2, "0")}`;
+
+      let category = "기타 지출";
+      if (/주유|충전|LPG|가스|휘발유|경유|에너지|오일뱅크|GS칼텍스|SK에너지|S-OIL|알뜰|전기충전/i.test(text)) category = "충전·주유";
+      else if (/세차|손세차|셀프세차/i.test(text)) category = "세차";
+      else if (/정비|카센터|타이어|엔진오일|부품|공업사|배터리/i.test(text)) category = "정비·오일";
+      else if (/식당|국밥|분식|김밥|편의점|커피|카페|백반|반점|치킨|햄버거|GS25|CU|세븐일레븐|이마트24/i.test(text)) category = "식대";
+      else if (/보험|자동차세|과태료|검사|수수료/i.test(text)) category = "보험·세금";
+
+      return { amount, date, category };
+    }
+
+    async function handleReceiptFile(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      const btn = $("receiptBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ 영수증 읽는 중…";
+      try {
+        const b64 = await fileToJpegBase64(file);
+        const res = await fetch(OCR_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${OCR_KEY}`,
+            "apikey": OCR_KEY,
+          },
+          body: JSON.stringify({ image: b64, mimeType: "image/jpeg", mode: "receipt" }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "OCR 실패");
+        const parsed = parseReceiptExpense(data.text || "");
+        openEntryModal({
+          type: "expense",
+          category: parsed.category,
+          amount: parsed.amount || "",
+          date: parsed.date || todayIso(),
+          memo: "영수증 지출",
+          ocrMsg: parsed.amount
+            ? `✓ 영수증에서 ${fmtWon(parsed.amount)} · ${parsed.category}${parsed.date ? ` (${parsed.date})` : ""} 자동 인식했어요!`
+            : "글자는 읽었지만 합계 금액을 못 찾았어요. 아래에 직접 입력해 주세요.",
+          isEarlyMorning: false,
+        });
+      } catch (err) {
+        showToast("영수증 인식에 실패했어요. 다시 찍거나 직접 입력해 주세요.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🧾 영수증(지출)";
+      }
+    }
+
+    async function handleMeterFile(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      const btn = $("meterBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ 금액 읽는 중…";
+      try {
+        const b64 = await fileToJpegBase64(file);
+        const res = await fetch(OCR_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${OCR_KEY}`,
+            "apikey": OCR_KEY,
+          },
+          body: JSON.stringify({ image: b64, mimeType: "image/jpeg", mode: "date" }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "OCR 실패");
+        const parsed = parseMeterText(data.text || "");
+        openEntryModal({
+          type: "income",
+          category: "일수 입금",
+          amount: parsed.amount || "",
+          date: parsed.date || todayIso(),
+          memo: parsed.timeText ? `미터기 ${parsed.timeText}` : "미터기 마감",
+          ocrMsg: parsed.amount
+            ? `✓ 사진에서 ${fmtWon(parsed.amount)}${parsed.date ? ` · ${parsed.date}` : ""} 자동 인식했어요!`
+            : "글자는 읽었지만 금액을 못 찾았어요. 아래에 직접 입력해 주세요.",
+          isEarlyMorning: parsed.isEarlyMorning && Boolean(parsed.date),
+          timeText: parsed.timeText,
+        });
+      } catch (err) {
+        showToast("사진 인식에 실패했어요. 다시 찍거나 직접 입력해 주세요.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "📷 마감 사진(수입)";
+      }
+    }
+
+    // ── 화면 렌더링 ──
+    function monthKey(y, m) {
+      return `${y}-${String(m).padStart(2, "0")}`;
+    }
+    function renderAll() {
+      const mk = monthKey(curYear, curMonth);
+      $("monthLabel").textContent = `${curYear}.${String(curMonth).padStart(2, "0")}`;
+      const mItems = entries.filter((x) => (x.date || "").startsWith(mk));
+      const inc = mItems.filter((x) => x.type === "income").reduce((s, x) => s + Number(x.amount || 0), 0);
+      const exp = mItems.filter((x) => x.type === "expense").reduce((s, x) => s + Number(x.amount || 0), 0);
+      const incDays = new Set(mItems.filter((x) => x.type === "income").map((x) => x.date)).size;
+      const expDays = new Set(mItems.filter((x) => x.type === "expense").map((x) => x.date)).size;
+      const incAvg = incDays > 0 ? Math.round(inc / incDays) : 0;
+      const expAvg = expDays > 0 ? Math.round(exp / expDays) : 0;
+
+      $("netValue").textContent = fmtWon(inc - exp);
+      $("incomeValue").textContent = fmtWon(inc);
+      $("expenseValue").textContent = fmtWon(exp);
+      $("incAvgLabel").textContent = `월 수입 · 일평균 ${fmtWon(incAvg)} (${incDays}일)`;
+      $("expAvgLabel").textContent = `월 지출 · 일평균 ${fmtWon(expAvg)} (${expDays}일)`;
+
+      $("calendarView").hidden = curView !== "cal";
+      $("listView").hidden = curView !== "list";
+      $("tabCalBtn").classList.toggle("active", curView === "cal");
+      $("tabListBtn").classList.toggle("active", curView === "list");
+
+      if (curView === "cal") renderCalendar(mk);
+      else renderList(mItems);
+    }
+
+    function renderCalendar(mk) {
+      const grid = $("calGrid");
+      grid.innerHTML = "";
+      const first = new Date(curYear, curMonth - 1, 1);
+      const startDow = first.getDay();
+      const startDate = new Date(curYear, curMonth - 1, 1 - startDow);
+      const today = todayIso();
+
+      const byDate = {};
+      entries.forEach((x) => {
+        if (!byDate[x.date]) byDate[x.date] = { inc: 0, exp: 0 };
+        if (x.type === "income") byDate[x.date].inc += Number(x.amount || 0);
+        else byDate[x.date].exp += Number(x.amount || 0);
+      });
+
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const isOther = d.getMonth() + 1 !== curMonth;
+        const dow = d.getDay();
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cal-cell" + (isOther ? " other" : "") + (iso === today ? " today" : "") + (dow === 0 ? " sun" : dow === 6 ? " sat" : "");
+        const num = document.createElement("div");
+        num.className = "cal-num";
+        num.textContent = d.getDate();
+        cell.appendChild(num);
+
+        const sum = byDate[iso];
+        if (sum && sum.inc > 0) {
+          const el = document.createElement("div");
+          el.className = "cal-inc";
+          el.textContent = fmtShortMan(sum.inc);
+          cell.appendChild(el);
+        }
+        if (sum && sum.exp > 0) {
+          const el = document.createElement("div");
+          el.className = "cal-exp";
+          el.textContent = `-${fmtShortMan(sum.exp)}`;
+          cell.appendChild(el);
+        }
+        cell.addEventListener("click", () => openDayModal(iso));
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderList(mItems) {
+      const wrap = $("listView");
+      wrap.innerHTML = "";
+      if (!mItems.length) {
+        wrap.innerHTML = `<div class="empty">아직 기록이 없어요.<br>위 노란 <b>[📷 미터기 사진 입력]</b>을 눌러<br>첫 일수 기록을 시작해 보세요!</div>`;
+        return;
+      }
+      const sorted = [...mItems].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0));
+      sorted.forEach((x) => {
+        const card = document.createElement("div");
+        card.className = "entry-card";
+        card.innerHTML = `
+          <div class="entry-left">
+            <div class="entry-top">
+              <span class="tag ${x.type}">${x.type === "income" ? "수입" : "지출"}</span>
+              <span class="entry-date">${x.date}</span>
+            </div>
+            <div class="entry-cat">${x.category || ""}</div>
+            ${x.memo ? `<div class="entry-memo">${x.memo}</div>` : ""}
+          </div>
+          <div class="entry-amt ${x.type}">${x.type === "income" ? "+" : "-"}${fmtWon(x.amount)}</div>
+        `;
+        card.addEventListener("click", () => openEntryModal(x, x.id));
+        wrap.appendChild(card);
+      });
+    }
+
+    // ── 모달 ──
+    function renderCatChips() {
+      const cats = formType === "income" ? INCOME_CATS : EXPENSE_CATS;
+      if (!cats.includes(formCat)) formCat = cats[0];
+      const box = $("catChips");
+      box.innerHTML = "";
+      cats.forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cat-chip" + (c === formCat ? " active" : "");
+        b.textContent = c;
+        b.addEventListener("click", () => { formCat = c; renderCatChips(); });
+        box.appendChild(b);
+      });
+      $("typeIncomeBtn").classList.toggle("active", formType === "income");
+      $("typeExpenseBtn").classList.toggle("active", formType === "expense");
+    }
+
+    function openEntryModal(preset = {}, editId = null) {
+      editingId = editId;
+      formType = preset.type || "income";
+      formCat = preset.category || (formType === "income" ? INCOME_CATS[0] : EXPENSE_CATS[0]);
+      $("entryModalTitle").textContent = editId ? "내역 수정" : "새 내역 입력";
+      $("entryAmount").value = preset.amount ? Number(String(preset.amount).replace(/,/g, "")).toLocaleString("ko-KR") : "";
+      $("entryDate").value = preset.date || todayIso();
+      $("entryMemo").value = preset.memo || "";
+      $("delEntryBtn").hidden = !editId;
+
+      if (preset.ocrMsg) {
+        $("ocrPreview").textContent = preset.ocrMsg;
+        $("ocrPreview").hidden = false;
+      } else {
+        $("ocrPreview").hidden = true;
+      }
+      if (preset.isEarlyMorning) {
+        $("nightTipText").textContent = `${preset.timeText || "새벽"} 마감이에요. 전날 운행분인가요?`;
+        $("nightTip").hidden = false;
+      } else {
+        $("nightTip").hidden = true;
+      }
+      renderCatChips();
+      $("entryBackdrop").hidden = false;
+    }
+
+    function saveForm() {
+      const amt = parseInt(String($("entryAmount").value || "").replace(/[^\d]/g, ""), 10);
+      const date = $("entryDate").value;
+      if (!amt || amt <= 0) { showToast("금액을 입력해 주세요"); return; }
+      if (!date) { showToast("날짜를 선택해 주세요"); return; }
+      const item = {
+        id: editingId || `cb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        type: formType,
+        category: formCat,
+        amount: amt,
+        date,
+        memo: $("entryMemo").value.trim(),
+        createdAt: Date.now(),
+      };
+      if (editingId) {
+        const idx = entries.findIndex((x) => x.id === editingId);
+        if (idx >= 0) entries[idx] = item;
+      } else {
+        entries.push(item);
+      }
+      const [y, m] = date.split("-").map(Number);
+      curYear = y; curMonth = m;
+      persist();
+      $("entryBackdrop").hidden = true;
+      renderAll();
+      showToast(editingId ? "수정했어요" : `${fmtWon(amt)} 저장했어요!`);
+    }
+
+    function openDayModal(iso) {
+      $("dayModalTitle").textContent = iso;
+      const items = entries.filter((x) => x.date === iso);
+      const inc = items.filter((x) => x.type === "income").reduce((s, x) => s + Number(x.amount || 0), 0);
+      const exp = items.filter((x) => x.type === "expense").reduce((s, x) => s + Number(x.amount || 0), 0);
+      $("daySummary").innerHTML = `<span style="color:#1D4ED8">수입 +${fmtWon(inc)}</span><span style="color:#C81E1E">지출 -${fmtWon(exp)}</span>`;
+      const list = $("dayEntries");
+      list.innerHTML = "";
+      if (!items.length) {
+        list.innerHTML = `<div class="empty" style="padding:18px;">이 날 기록이 없어요.</div>`;
+      } else {
+        items.forEach((x) => {
+          const c = document.createElement("div");
+          c.className = "entry-card";
+          c.innerHTML = `<div><div class="entry-cat">${x.category}</div>${x.memo ? `<div class="entry-memo">${x.memo}</div>` : ""}</div><div class="entry-amt ${x.type}">${x.type === "income" ? "+" : "-"}${fmtWon(x.amount)}</div>`;
+          c.addEventListener("click", () => { $("dayBackdrop").hidden = true; openEntryModal(x, x.id); });
+          list.appendChild(c);
+        });
+      }
+      $("dayAddBtn").onclick = () => { $("dayBackdrop").hidden = true; openEntryModal({ date: iso }); };
+      $("dayBackdrop").hidden = false;
+    }
+
+    // ── 이벤트 ──
+    $("meterBtn").addEventListener("click", () => $("meterInput").click());
+    $("meterInput").addEventListener("change", handleMeterFile);
+    $("receiptBtn").addEventListener("click", () => $("receiptInput").click());
+    $("receiptInput").addEventListener("change", handleReceiptFile);
+    $("manualBtn").addEventListener("click", () => openEntryModal({ date: todayIso() }));
+    $("closeEntryBtn").addEventListener("click", () => { $("entryBackdrop").hidden = true; });
+    $("closeDayBtn").addEventListener("click", () => { $("dayBackdrop").hidden = true; });
+    $("typeIncomeBtn").addEventListener("click", () => { formType = "income"; formCat = INCOME_CATS[0]; renderCatChips(); });
+    $("typeExpenseBtn").addEventListener("click", () => { formType = "expense"; formCat = EXPENSE_CATS[0]; renderCatChips(); });
+    $("shiftPrevDayBtn").addEventListener("click", () => {
+      if ($("entryDate").value) $("entryDate").value = addDaysIso($("entryDate").value, -1);
+      $("nightTip").hidden = true;
+      showToast("전날 운행분으로 날짜를 바꿨어요!");
+    });
+    $("entryAmount").addEventListener("input", (e) => {
+      const digits = e.target.value.replace(/[^\d]/g, "");
+      e.target.value = digits ? Number(digits).toLocaleString("ko-KR") : "";
+    });
+    $("saveEntryBtn").addEventListener("click", saveForm);
+    $("delEntryBtn").addEventListener("click", () => {
+      if (!editingId) return;
+      entries = entries.filter((x) => x.id !== editingId);
+      persist();
+      $("entryBackdrop").hidden = true;
+      renderAll();
+      showToast("삭제했어요");
+    });
+    $("prevMonthBtn").addEventListener("click", () => {
+      curMonth -= 1; if (curMonth < 1) { curMonth = 12; curYear -= 1; } renderAll();
+    });
+    $("nextMonthBtn").addEventListener("click", () => {
+      curMonth += 1; if (curMonth > 12) { curMonth = 1; curYear += 1; } renderAll();
+    });
+    $("tabCalBtn").addEventListener("click", () => { curView = "cal"; renderAll(); });
+    $("tabListBtn").addEventListener("click", () => { curView = "list"; renderAll(); });
+    $("copyMonthBtn").addEventListener("click", async () => {
+      const mk = monthKey(curYear, curMonth);
+      const mItems = entries.filter((x) => (x.date || "").startsWith(mk));
+      const inc = mItems.filter((x) => x.type === "income").reduce((s, x) => s + Number(x.amount || 0), 0);
+      const exp = mItems.filter((x) => x.type === "expense").reduce((s, x) => s + Number(x.amount || 0), 0);
+      const incDays = new Set(mItems.filter((x) => x.type === "income").map((x) => x.date)).size;
+      const text = `[우리아빠 차계부 ${curYear}년 ${curMonth}월]\n• 총 수입: ${fmtWon(inc)} (${incDays}일)\n• 총 지출: ${fmtWon(exp)}\n• 순수익: ${fmtWon(inc - exp)}\n• 일 평균: ${fmtWon(incDays ? Math.round(inc / incDays) : 0)}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("월 정산 내역을 복사했어요!");
+      } catch (e) {
+        showToast("복사를 지원하지 않는 환경이에요.");
+      }
+    });
+    ["entryBackdrop", "dayBackdrop"].forEach((id) => {
+      $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).hidden = true; });
+    });
+
+    renderAll();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
