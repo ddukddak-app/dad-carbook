@@ -1,4 +1,4 @@
-const CACHE = "dad-carbook-v2";
+const CACHE = "dad-carbook-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.png"];
 
 self.addEventListener("install", (e) => {

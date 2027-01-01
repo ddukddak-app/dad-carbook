@@ -575,6 +575,34 @@
       white-space: nowrap;
     }
     .toast[hidden] { display: none !important; }
+    .coupang-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 0 2px;
+    }
+    .coupang-disclosure {
+      font-size: 10px;
+      color: #8C8275;
+      line-height: 1.3;
+    }
+    .coupang-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FF4D4D 0%, #FF9F1C 38%, #2EC4B6 72%, #3A86FF 100%);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 900;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(58, 134, 255, 0.28);
+      white-space: nowrap;
+    }
     .day-summary {
       display: flex;
       justify-content: space-between;
@@ -648,6 +676,13 @@
     </div>
 
     <div id="listView" class="list-wrap" hidden></div>
+
+    <div class="coupang-row">
+      <div class="coupang-disclosure">‘쿠팡바로가기’ 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+      <a class="coupang-btn" href="https://link.coupang.com/a/jWXbHmXXIO" target="_blank" rel="noopener" aria-label="쿠팡바로가기">
+        🛒 쿠팡바로가기
+      </a>
+    </div>
   </div>
 
   <!-- 입력/수정 모달 -->
