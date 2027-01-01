@@ -673,6 +673,33 @@
       white-space: nowrap;
     }
     .toast[hidden] { display: none !important; }
+    .install-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 8px 0 2px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: #FFF8E7;
+      border: 1px solid #F3D999;
+      font-size: 12px;
+      color: #5C4309;
+      font-weight: 700;
+    }
+    .install-banner[hidden] { display: none !important; }
+    .install-btn {
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 999px;
+      background: #14213D;
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .coupang-row {
       position: fixed;
       left: 50%;
@@ -768,6 +795,11 @@
     <div class="ocr-hint">
       <span class="ocr-badge">✓ 미터기 금액·날짜 자동 인식 연결됨</span>
       <button type="button" class="share-link-btn" id="copyMonthBtn">월 정산 복사</button>
+    </div>
+
+    <div id="installBanner" class="install-banner" hidden>
+      <span>📲 바탕화면에 진짜 앱처럼 깔기 (마크 없음)</span>
+      <button type="button" id="installBtn" class="install-btn">앱 설치</button>
     </div>
 
     <div class="view-bar">
@@ -1516,6 +1548,52 @@
     })();
 
     renderAll();
+
+    // PWA 원클릭 앱 설치 (크롬: 마크 없는 진짜 WebAPK 설치!)
+    let deferredInstallPrompt = null;
+    const isStandalone = () =>
+      window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const ua = navigator.userAgent || "";
+    const isKakao = /KAKAOTALK/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+    function updateInstallBanner() {
+      const b = $("installBanner");
+      if (!b) return;
+      b.hidden = isStandalone();
+    }
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallBanner();
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const b = $("installBanner");
+      if (b) b.hidden = true;
+      showToast("앱 설치 완료! 바탕화면을 확인해 주세요 🎉");
+    });
+    $("installBtn").addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          $("installBanner").hidden = true;
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+      if (isKakao) {
+        alert("카톡 안에서는 설치가 안 돼요!\n\n오른쪽 위(또는 아래) ⋮ 버튼\n→ [다른 브라우저로 열기] (Chrome)\n누르신 다음 [앱 설치]를 눌러 주세요!");
+        return;
+      }
+      if (isIOS) {
+        alert("아이폰은 아래 공유 버튼(□↑)\n→ [홈 화면에 추가]를 누르시면\n마크 없는 진짜 앱처럼 깔립니다!");
+        return;
+      }
+      alert("브라우저 오른쪽 위 ⋮ 버튼\n→ [앱 설치] 또는 [홈 화면에 추가]를 눌러 주세요!\n(마크 없는 진짜 앱처럼 깔립니다)");
+    });
+    updateInstallBanner();
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
