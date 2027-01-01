@@ -59,6 +59,104 @@
       align-items: center;
       gap: 7px;
       min-width: 0;
+      cursor: pointer;
+    }
+    .brand-edit-hint {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-left: 2px;
+    }
+    .rank-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rank-card-top {
+      background: #FFF;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rank-toggle-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .rank-toggle-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .rank-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+    .rank-switch input { width: 18px; height: 18px; accent-color: #14213D; }
+    .rank-sort-row {
+      display: flex;
+      gap: 6px;
+    }
+    .rank-sort-btn {
+      flex: 1;
+      border: 1px solid var(--line);
+      background: #FFF;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .rank-sort-btn.active {
+      background: var(--navy);
+      color: #FFF;
+      border-color: var(--navy);
+    }
+    .rank-item {
+      background: #FFF;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .rank-item.me {
+      border: 2px solid #FCA311;
+      background: #FFFBEB;
+    }
+    .rank-pos {
+      width: 28px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+    .rank-info { flex: 1; min-width: 0; }
+    .rank-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rank-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .rank-amt {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--blue);
+      white-space: nowrap;
     }
     .brand-icon {
       width: 28px;
@@ -629,10 +727,10 @@
   <div class="wrap">
     <section class="hero">
       <div class="hero-top">
-        <div class="brand">
+        <div class="brand" id="brandBtn" role="button" aria-label="이름 또는 차량번호 바꾸기">
           <div class="brand-icon">🚕</div>
           <div>
-            <h1>우리아빠 차계부</h1>
+            <h1><span id="brandTitle">우리아빠 차계부</span><span class="brand-edit-hint">✎</span></h1>
             <div class="brand-sub">미터기 사진 한 장으로 자동 정산</div>
           </div>
         </div>
@@ -675,6 +773,7 @@
     <div class="view-bar">
       <button type="button" class="view-btn active" id="tabCalBtn">달력</button>
       <button type="button" class="view-btn" id="tabListBtn">내역</button>
+      <button type="button" class="view-btn" id="tabRankBtn">🏆 순위</button>
     </div>
 
     <div id="calendarView" class="cal-card">
@@ -686,6 +785,25 @@
     </div>
 
     <div id="listView" class="list-wrap" hidden></div>
+
+    <div id="rankView" class="rank-wrap" hidden>
+      <div class="rank-card-top">
+        <div>
+          <div class="rank-toggle-label" id="rankMyName">내 닉네임: 우리아빠 차계부</div>
+          <div class="rank-toggle-sub">위 제목을 누르면 이름·차량번호로 바뀌어요</div>
+        </div>
+        <label class="rank-switch">
+          <input type="checkbox" id="rankOptInChk" checked>
+          순위 참여
+        </label>
+      </div>
+      <div class="rank-sort-row">
+        <button type="button" class="rank-sort-btn active" data-sort="income">총 수입 순</button>
+        <button type="button" class="rank-sort-btn" data-sort="net">순수익 순</button>
+        <button type="button" class="rank-sort-btn" data-sort="avg">일평균 순</button>
+      </div>
+      <div id="rankList" class="rank-wrap"></div>
+    </div>
 
     <div class="coupang-row">
       <div class="coupang-disclosure">‘쿠팡바로가기’ 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
@@ -729,6 +847,21 @@
     </div>
   </div>
 
+  <!-- 이름/차량번호 변경 모달 -->
+  <div id="profileBackdrop" class="backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 class="modal-title">이름 / 차량번호 설정</h2>
+        <button type="button" class="x-btn" id="closeProfileBtn">✕</button>
+      </div>
+      <div class="field">
+        <label for="profileNameInput">앱 제목 · 순위표 닉네임 (예: 31아 1234, 김기사)</label>
+        <input type="text" id="profileNameInput" maxlength="20" placeholder="예: 우리아빠 차계부">
+      </div>
+      <button type="button" class="save-btn" id="saveProfileBtn">저장하기</button>
+    </div>
+  </div>
+
   <!-- 날짜 상세 팝업 -->
   <div id="dayBackdrop" class="backdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true">
@@ -745,9 +878,11 @@
   <div id="toast" class="toast" hidden></div>
 
   <script>
-    const OCR_ENDPOINT = "https://uiyfenqouqjtwzgsrswf.supabase.co/functions/v1/smart-service";
+    const SUPABASE_URL = "https://uiyfenqouqjtwzgsrswf.supabase.co";
+    const OCR_ENDPOINT = `${SUPABASE_URL}/functions/v1/smart-service`;
     const OCR_KEY = "sb_publishable_BtezQPwUyc9UZrM61nb6Qg_qNkp5rtG";
     const STORAGE_KEY = "dad_carbook_entries_v1";
+    const PROFILE_KEY = "dad_carbook_profile_v1";
 
     const INCOME_CATS = ["일수 입금", "카드·앱", "현금", "기타 수입"];
     const EXPENSE_CATS = ["충전·주유", "식대", "세차", "정비·오일", "보험·세금", "기타 지출"];
@@ -772,12 +907,34 @@
     };
 
     let entries = loadEntries();
+    let profile = loadProfile();
     let curYear = new Date().getFullYear();
     let curMonth = new Date().getMonth() + 1;
     let curView = "cal";
+    let rankSort = "income";
     let editingId = null;
     let formType = "income";
     let formCat = INCOME_CATS[0];
+
+    function loadProfile() {
+      try {
+        const raw = localStorage.getItem(PROFILE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && p.uid) return p;
+        }
+      } catch (e) {}
+      const p = {
+        uid: "d_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        name: "우리아빠 차계부",
+        shareRank: true,
+      };
+      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch (e) {}
+      return p;
+    }
+    function saveProfile() {
+      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {}
+    }
 
     function loadEntries() {
       try {
@@ -995,13 +1152,89 @@
       $("incAvgLabel").textContent = `수입 · 평균 ${fmtWon(incAvg)} (${incDays}일)`;
       $("expAvgLabel").textContent = `지출 · 평균 ${fmtWon(expAvg)} (${expDays}일)`;
 
+      $("brandTitle").textContent = profile.name || "우리아빠 차계부";
+      $("rankMyName").textContent = `내 이름: ${profile.name || "우리아빠 차계부"}`;
+      $("rankOptInChk").checked = Boolean(profile.shareRank);
+
       $("calendarView").hidden = curView !== "cal";
       $("listView").hidden = curView !== "list";
+      $("rankView").hidden = curView !== "rank";
       $("tabCalBtn").classList.toggle("active", curView === "cal");
       $("tabListBtn").classList.toggle("active", curView === "list");
+      $("tabRankBtn").classList.toggle("active", curView === "rank");
 
       if (curView === "cal") renderCalendar(mk);
-      else renderList(mItems);
+      else if (curView === "list") renderList(mItems);
+      else renderRankings(mk, inc, exp, incDays, incAvg);
+    }
+
+    async function syncMyRank(mk, inc, exp, incDays) {
+      if (!profile.shareRank) return;
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/carbook_rankings`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": OCR_KEY,
+            "Authorization": `Bearer ${OCR_KEY}`,
+            "Prefer": "resolution=merge-duplicates",
+          },
+          body: JSON.stringify({
+            user_id: profile.uid,
+            month: mk,
+            display_name: (profile.name || "기사님").slice(0, 20),
+            income_total: Math.round(inc),
+            expense_total: Math.round(exp),
+            work_days: incDays,
+            updated_at: new Date().toISOString(),
+          }),
+        });
+      } catch (e) {}
+    }
+
+    async function renderRankings(mk, myInc, myExp, myDays, myAvg) {
+      const box = $("rankList");
+      box.innerHTML = `<div class="empty" style="padding:18px;">순위 불러오는 중…</div>`;
+      await syncMyRank(mk, myInc, myExp, myDays);
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/carbook_rankings?month=eq.${encodeURIComponent(mk)}&select=*&limit=50`, {
+          headers: { "apikey": OCR_KEY, "Authorization": `Bearer ${OCR_KEY}` },
+        });
+        if (!res.ok) throw new Error("table_not_ready");
+        const rows = await res.json();
+        const enriched = (Array.isArray(rows) ? rows : []).map((r) => ({
+          ...r,
+          net: Number(r.income_total || 0) - Number(r.expense_total || 0),
+          avg: Number(r.work_days || 0) > 0 ? Math.round(Number(r.income_total || 0) / Number(r.work_days)) : 0,
+        }));
+        const key = rankSort === "net" ? "net" : rankSort === "avg" ? "avg" : "income_total";
+        enriched.sort((a, b) => Number(b[key] || 0) - Number(a[key] || 0));
+
+        box.innerHTML = "";
+        if (!enriched.length) {
+          box.innerHTML = `<div class="empty" style="padding:20px;">이번 달 첫 랭킹 주인공이 되어 보세요!<br>수입·지출을 저장하면 자동으로 올라갑니다.</div>`;
+          return;
+        }
+        enriched.forEach((r, i) => {
+          const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
+          const isMe = r.user_id === profile.uid;
+          const val = rankSort === "net" ? r.net : rankSort === "avg" ? r.avg : Number(r.income_total || 0);
+          const item = document.createElement("div");
+          item.className = "rank-item" + (isMe ? " me" : "");
+          const safeName = String(r.display_name || "기사님").replace(/[<>&]/g, "");
+          item.innerHTML = `
+            <div class="rank-pos">${medal}</div>
+            <div class="rank-info">
+              <div class="rank-name">${safeName}${isMe ? " (나)" : ""}</div>
+              <div class="rank-sub">${r.work_days || 0}일 운행 · 순수익 ${fmtShortMan(r.net)}만</div>
+            </div>
+            <div class="rank-amt">${fmtWon(val)}</div>
+          `;
+          box.appendChild(item);
+        });
+      } catch (e) {
+        box.innerHTML = `<div class="empty" style="padding:20px;"><b>🏆 순위표 준비 중!</b><br>관리자가 순위 DB 테이블을 켜면<br>모든 기사님 순위가 실시간으로 표시돼요.<br><br><small>내 이번 달 기록: 수입 ${fmtWon(myInc)} · 순수익 ${fmtWon(myInc - myExp)}</small></div>`;
+      }
     }
 
     function renderCalendar(mk) {
@@ -1146,6 +1379,13 @@
       persist();
       $("entryBackdrop").hidden = true;
       renderAll();
+      // 저장 즉시 순위표에도 자동 반영
+      const mk2 = monthKey(curYear, curMonth);
+      const mi = entries.filter((x) => (x.date || "").startsWith(mk2));
+      const inc2 = mi.filter((x) => x.type === "income").reduce((s, x) => s + Number(x.amount || 0), 0);
+      const exp2 = mi.filter((x) => x.type === "expense").reduce((s, x) => s + Number(x.amount || 0), 0);
+      const d2 = new Set(mi.filter((x) => x.type === "income").map((x) => x.date)).size;
+      syncMyRank(mk2, inc2, exp2, d2);
       showToast(editingId ? "수정했어요" : `${fmtWon(amt)} 저장했어요!`);
     }
 
@@ -1208,6 +1448,34 @@
     });
     $("tabCalBtn").addEventListener("click", () => { curView = "cal"; renderAll(); });
     $("tabListBtn").addEventListener("click", () => { curView = "list"; renderAll(); });
+    $("tabRankBtn").addEventListener("click", () => { curView = "rank"; renderAll(); });
+    $("brandBtn").addEventListener("click", () => {
+      $("profileNameInput").value = profile.name || "우리아빠 차계부";
+      $("profileBackdrop").hidden = false;
+    });
+    $("closeProfileBtn").addEventListener("click", () => { $("profileBackdrop").hidden = true; });
+    $("saveProfileBtn").addEventListener("click", () => {
+      const next = $("profileNameInput").value.trim().slice(0, 20) || "우리아빠 차계부";
+      profile.name = next;
+      saveProfile();
+      $("profileBackdrop").hidden = true;
+      renderAll();
+      showToast(`"${next}"로 바꿨어요!`);
+    });
+    $("rankOptInChk").addEventListener("change", (e) => {
+      profile.shareRank = Boolean(e.target.checked);
+      saveProfile();
+      showToast(profile.shareRank ? "순위표에 참여합니다!" : "순위표 참여를 껐어요.");
+      if (curView === "rank") renderAll();
+    });
+    document.querySelectorAll(".rank-sort-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        rankSort = btn.dataset.sort;
+        document.querySelectorAll(".rank-sort-btn").forEach((x) => x.classList.remove("active"));
+        btn.classList.add("active");
+        renderAll();
+      });
+    });
     $("copyMonthBtn").addEventListener("click", async () => {
       const mk = monthKey(curYear, curMonth);
       const mItems = entries.filter((x) => (x.date || "").startsWith(mk));
@@ -1222,7 +1490,7 @@
         showToast("복사를 지원하지 않는 환경이에요.");
       }
     });
-    ["entryBackdrop", "dayBackdrop"].forEach((id) => {
+    ["entryBackdrop", "dayBackdrop", "profileBackdrop"].forEach((id) => {
       $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).hidden = true; });
     });
 
