@@ -789,18 +789,13 @@
     <div id="rankView" class="rank-wrap" hidden>
       <div class="rank-card-top">
         <div>
-          <div class="rank-toggle-label" id="rankMyName">내 닉네임: 우리아빠 차계부</div>
-          <div class="rank-toggle-sub">위 제목을 누르면 이름·차량번호로 바뀌어요</div>
+          <div class="rank-toggle-label" id="rankMyName">내 이름: 우리아빠 차계부</div>
+          <div class="rank-toggle-sub" id="rankDateSub">하루 총 수입만 공개 (지출·순수익 비공개)</div>
         </div>
         <label class="rank-switch">
           <input type="checkbox" id="rankOptInChk" checked>
           순위 참여
         </label>
-      </div>
-      <div class="rank-sort-row">
-        <button type="button" class="rank-sort-btn active" data-sort="income">총 수입 순</button>
-        <button type="button" class="rank-sort-btn" data-sort="net">순수익 순</button>
-        <button type="button" class="rank-sort-btn" data-sort="avg">일평균 순</button>
       </div>
       <div id="rankList" class="rank-wrap"></div>
     </div>
@@ -1165,11 +1160,24 @@
 
       if (curView === "cal") renderCalendar(mk);
       else if (curView === "list") renderList(mItems);
-      else renderRankings(mk, inc, exp, incDays, incAvg);
+      else renderRankings();
     }
 
-    async function syncMyRank(mk, inc, exp, incDays) {
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+
+    function getDailyIncome(dateStr) {
+      return entries
+        .filter((x) => x.date === dateStr && x.type === "income")
+        .reduce((s, x) => s + Number(x.amount || 0), 0);
+    }
+
+    async function syncDailyRank(dateStr) {
       if (!profile.shareRank) return;
+      const inc = getDailyIncome(dateStr);
+      if (inc <= 0) return;
       try {
         await fetch(`${SUPABASE_URL}/rest/v1/carbook_rankings`, {
           method: "POST",
@@ -1181,44 +1189,40 @@
           },
           body: JSON.stringify({
             user_id: profile.uid,
-            month: mk,
+            month: dateStr, // 일자(YYYY-MM-DD) 기준으로 하루 총 수입만 저장
             display_name: (profile.name || "기사님").slice(0, 20),
             income_total: Math.round(inc),
-            expense_total: Math.round(exp),
-            work_days: incDays,
+            expense_total: 0,
+            work_days: 1,
             updated_at: new Date().toISOString(),
           }),
         });
       } catch (e) {}
     }
 
-    async function renderRankings(mk, myInc, myExp, myDays, myAvg) {
+    async function renderRankings() {
       const box = $("rankList");
-      box.innerHTML = `<div class="empty" style="padding:18px;">순위 불러오는 중…</div>`;
-      await syncMyRank(mk, myInc, myExp, myDays);
+      const today = getTodayISO();
+      const myInc = getDailyIncome(today);
+      $("rankDateSub").textContent = `${today} 하루 총 수입만 공개 (지출·순수익 비공개)`;
+      box.innerHTML = `<div class="empty" style="padding:18px;">오늘 순위 불러오는 중…</div>`;
+      await syncDailyRank(today);
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/carbook_rankings?month=eq.${encodeURIComponent(mk)}&select=*&limit=50`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/carbook_rankings?month=eq.${encodeURIComponent(today)}&select=user_id,display_name,income_total&order=income_total.desc&limit=50`, {
           headers: { "apikey": OCR_KEY, "Authorization": `Bearer ${OCR_KEY}` },
         });
         if (!res.ok) throw new Error("table_not_ready");
         const rows = await res.json();
-        const enriched = (Array.isArray(rows) ? rows : []).map((r) => ({
-          ...r,
-          net: Number(r.income_total || 0) - Number(r.expense_total || 0),
-          avg: Number(r.work_days || 0) > 0 ? Math.round(Number(r.income_total || 0) / Number(r.work_days)) : 0,
-        }));
-        const key = rankSort === "net" ? "net" : rankSort === "avg" ? "avg" : "income_total";
-        enriched.sort((a, b) => Number(b[key] || 0) - Number(a[key] || 0));
+        const list = (Array.isArray(rows) ? rows : []).filter((r) => Number(r.income_total || 0) > 0);
 
         box.innerHTML = "";
-        if (!enriched.length) {
-          box.innerHTML = `<div class="empty" style="padding:20px;">이번 달 첫 랭킹 주인공이 되어 보세요!<br>수입·지출을 저장하면 자동으로 올라갑니다.</div>`;
+        if (!list.length) {
+          box.innerHTML = `<div class="empty" style="padding:20px;">오늘(${today}) 첫 랭킹 주인공이 되어 보세요!<br>마감(수입)을 저장하면 하루 총 수입만 올라갑니다.</div>`;
           return;
         }
-        enriched.forEach((r, i) => {
+        list.forEach((r, i) => {
           const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
           const isMe = r.user_id === profile.uid;
-          const val = rankSort === "net" ? r.net : rankSort === "avg" ? r.avg : Number(r.income_total || 0);
           const item = document.createElement("div");
           item.className = "rank-item" + (isMe ? " me" : "");
           const safeName = String(r.display_name || "기사님").replace(/[<>&]/g, "");
@@ -1226,14 +1230,13 @@
             <div class="rank-pos">${medal}</div>
             <div class="rank-info">
               <div class="rank-name">${safeName}${isMe ? " (나)" : ""}</div>
-              <div class="rank-sub">${r.work_days || 0}일 운행 · 순수익 ${fmtShortMan(r.net)}만</div>
             </div>
-            <div class="rank-amt">${fmtWon(val)}</div>
+            <div class="rank-amt">${fmtWon(Number(r.income_total || 0))}</div>
           `;
           box.appendChild(item);
         });
       } catch (e) {
-        box.innerHTML = `<div class="empty" style="padding:20px;"><b>🏆 순위표 준비 중!</b><br>관리자가 순위 DB 테이블을 켜면<br>모든 기사님 순위가 실시간으로 표시돼요.<br><br><small>내 이번 달 기록: 수입 ${fmtWon(myInc)} · 순수익 ${fmtWon(myInc - myExp)}</small></div>`;
+        box.innerHTML = `<div class="empty" style="padding:20px;">순위를 잠시 불러오지 못했어요.<br><small>내 오늘 총 수입: ${fmtWon(myInc)}</small></div>`;
       }
     }
 
@@ -1379,13 +1382,8 @@
       persist();
       $("entryBackdrop").hidden = true;
       renderAll();
-      // 저장 즉시 순위표에도 자동 반영
-      const mk2 = monthKey(curYear, curMonth);
-      const mi = entries.filter((x) => (x.date || "").startsWith(mk2));
-      const inc2 = mi.filter((x) => x.type === "income").reduce((s, x) => s + Number(x.amount || 0), 0);
-      const exp2 = mi.filter((x) => x.type === "expense").reduce((s, x) => s + Number(x.amount || 0), 0);
-      const d2 = new Set(mi.filter((x) => x.type === "income").map((x) => x.date)).size;
-      syncMyRank(mk2, inc2, exp2, d2);
+      // 저장 즉시 해당 날짜 하루 총 수입만 순위표에 자동 반영
+      if (type === "income") syncDailyRank(date);
       showToast(editingId ? "수정했어요" : `${fmtWon(amt)} 저장했어요!`);
     }
 
