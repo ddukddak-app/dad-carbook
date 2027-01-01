@@ -32,7 +32,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 48px;
+      padding-bottom: 66px;
     }
     .wrap {
       max-width: 520px;
@@ -280,9 +280,9 @@
       grid-template-columns: repeat(7, 1fr);
     }
     .cal-cell {
-      min-height: 54px;
+      min-height: 46px;
       border-bottom: 1px solid #EFEAE0;
-      padding: 3px 1px 2px;
+      padding: 2px 1px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -576,31 +576,41 @@
     }
     .toast[hidden] { display: none !important; }
     .coupang-row {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      z-index: 900;
+      background: rgba(246, 244, 239, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid #E2DBD0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-top: 8px;
-      padding: 0 2px;
+      gap: 8px;
+      padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+      margin-top: 0;
     }
     .coupang-disclosure {
-      font-size: 10px;
-      color: #8C8275;
-      line-height: 1.3;
+      font-size: 9.5px;
+      color: #6B655B;
+      line-height: 1.25;
     }
     .coupang-btn {
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 8px 14px;
+      gap: 4px;
+      padding: 7px 13px;
       border-radius: 999px;
       background: linear-gradient(90deg, #FF4D4D 0%, #FF9F1C 38%, #2EC4B6 72%, #3A86FF 100%);
       color: #FFFFFF;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 900;
       text-decoration: none;
-      box-shadow: 0 4px 12px rgba(58, 134, 255, 0.28);
+      box-shadow: 0 3px 10px rgba(58, 134, 255, 0.28);
       white-space: nowrap;
     }
     .day-summary {
