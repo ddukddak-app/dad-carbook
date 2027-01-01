@@ -622,6 +622,7 @@
     </div>
 
     <div id="calendarView" class="cal-card">
+      <div style="text-align:right;font-size:11px;font-weight:700;color:#6B655B;padding:0 6px 4px;">단위: 만원 (예: 12.5 = 12만 5천원)</div>
       <div class="cal-weekdays">
         <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
       </div>
@@ -701,8 +702,10 @@
     const fmtWon = (n) => `${Number(n || 0).toLocaleString("ko-KR")}원`;
     const fmtShortMan = (n) => {
       const v = Number(n || 0);
-      if (v >= 10000) return `${(v / 10000).toFixed(v % 10000 === 0 ? 0 : 1)}만`;
-      return v.toLocaleString("ko-KR");
+      if (v === 0) return "0";
+      const man = v / 10000;
+      const rounded = Math.round(man * 10) / 10;
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
     };
 
     let entries = loadEntries();
