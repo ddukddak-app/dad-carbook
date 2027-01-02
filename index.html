@@ -66,9 +66,92 @@
       opacity: 0.7;
       margin-left: 2px;
     }
+    .rank-wrap[hidden],
+    .list-wrap[hidden],
+    .cal-card[hidden],
+    .maint-wrap[hidden] {
+      display: none !important;
+    }
     .rank-wrap {
       display: flex;
       flex-direction: column;
+      gap: 8px;
+    }
+    .maint-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .odo-card {
+      background: #FFF;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .odo-title { font-size: 12px; font-weight: 800; color: var(--sub); }
+    .odo-val { font-size: 20px; font-weight: 900; color: var(--navy); letter-spacing: -0.02em; }
+    .odo-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .odo-btn {
+      border: 1px solid var(--line);
+      background: #F8FAFC;
+      color: var(--navy);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .odo-btn.primary {
+      background: var(--navy);
+      color: #FFF;
+      border-color: var(--navy);
+    }
+    .maint-card {
+      background: #FFF;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .maint-card.due-soon { border-color: #F59E0B; background: #FFFBEB; }
+    .maint-card.overdue { border-color: #EF4444; background: #FEF2F2; }
+    .maint-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .maint-name { font-size: 15.5px; font-weight: 900; color: var(--navy); }
+    .maint-badge {
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .maint-badge.ok { background: #ECFDF5; color: #059669; }
+    .maint-badge.soon { background: #FEF3C7; color: #B45309; }
+    .maint-badge.over { background: #FEE2E2; color: #B91C1C; }
+    .maint-meta { font-size: 12.5px; font-weight: 700; color: var(--sub); line-height: 1.45; }
+    .maint-next { font-size: 13px; font-weight: 800; color: #1E293B; }
+    .maint-empty {
+      background: #FFF;
+      border: 1px dashed #CBD5E1;
+      border-radius: 14px;
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--sub);
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .maint-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
     .rank-card-top {
@@ -805,6 +888,7 @@
     <div class="view-bar">
       <button type="button" class="view-btn active" id="tabCalBtn">달력</button>
       <button type="button" class="view-btn" id="tabListBtn">내역</button>
+      <button type="button" class="view-btn" id="tabMaintBtn">🔧 정비</button>
       <button type="button" class="view-btn" id="tabRankBtn">🏆 순위</button>
     </div>
 
@@ -817,6 +901,20 @@
     </div>
 
     <div id="listView" class="list-wrap" hidden></div>
+
+    <div id="maintView" class="maint-wrap" hidden>
+      <div class="odo-card">
+        <div>
+          <div class="odo-title">현재 누적 주행거리</div>
+          <div class="odo-val" id="odoValue">미입력</div>
+        </div>
+        <div class="odo-btns">
+          <button type="button" class="odo-btn" id="editOdoBtn">수정</button>
+          <button type="button" class="odo-btn primary" id="addMaintBtn">+ 정비 기록</button>
+        </div>
+      </div>
+      <div id="maintList" class="maint-wrap"></div>
+    </div>
 
     <div id="rankView" class="rank-wrap" hidden>
       <div class="rank-card-top">
@@ -902,6 +1000,68 @@
     </div>
   </div>
 
+  <!-- 정비/소모품 입력·수정 모달 -->
+  <div id="maintBackdrop" class="backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 class="modal-title" id="maintModalTitle">정비 / 소모품 기록</h2>
+        <button type="button" class="x-btn" id="closeMaintBtn">✕</button>
+      </div>
+      <div class="chip-row" id="maintChips"></div>
+      <div class="field">
+        <label for="maintItem">항목 이름</label>
+        <input type="text" id="maintItem" maxlength="30" placeholder="예: 엔진오일, 타이어, 브레이크 패드">
+      </div>
+      <div class="maint-grid-2">
+        <div class="field">
+          <label for="maintDate">최근 정비일</label>
+          <input type="date" id="maintDate">
+        </div>
+        <div class="field">
+          <label for="maintKm">정비 시 주행거리(km)</label>
+          <input type="text" id="maintKm" inputmode="numeric" placeholder="예: 120,000">
+        </div>
+      </div>
+      <div class="maint-grid-2">
+        <div class="field">
+          <label for="maintNextDate">다음 예정일 (선택)</label>
+          <input type="date" id="maintNextDate">
+        </div>
+        <div class="field">
+          <label for="maintNextKm">다음 예정 km (선택)</label>
+          <input type="text" id="maintNextKm" inputmode="numeric" placeholder="예: 130,000">
+        </div>
+      </div>
+      <div class="maint-grid-2">
+        <div class="field">
+          <label for="maintCost">정비 비용 (원, 선택)</label>
+          <input type="text" id="maintCost" inputmode="numeric" placeholder="예: 85,000">
+        </div>
+        <div class="field">
+          <label for="maintMemo">메모 (선택)</label>
+          <input type="text" id="maintMemo" placeholder="예: 블루핸즈, 합성유">
+        </div>
+      </div>
+      <button type="button" class="save-btn" id="saveMaintBtn">저장하기</button>
+      <button type="button" class="del-btn" id="delMaintBtn" hidden>삭제하기</button>
+    </div>
+  </div>
+
+  <!-- 현재 주행거리 입력 모달 -->
+  <div id="odoBackdrop" class="backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 class="modal-title">현재 누적 주행거리</h2>
+        <button type="button" class="x-btn" id="closeOdoBtn">✕</button>
+      </div>
+      <div class="field">
+        <label for="odoInput">계기판 총 주행거리 (km)</label>
+        <input type="text" id="odoInput" inputmode="numeric" placeholder="예: 124,500">
+      </div>
+      <button type="button" class="save-btn" id="saveOdoBtn">저장하기</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast" hidden></div>
 
   <script>
@@ -910,6 +1070,20 @@
     const OCR_KEY = "sb_publishable_BtezQPwUyc9UZrM61nb6Qg_qNkp5rtG";
     const STORAGE_KEY = "dad_carbook_entries_v1";
     const PROFILE_KEY = "dad_carbook_profile_v1";
+    const MAINT_KEY = "dad_carbook_maint_v1";
+    const ODO_KEY = "dad_carbook_odo_v1";
+    const MAINT_PRESETS = [
+      { name: "엔진오일", km: 10000, months: 6 },
+      { name: "미션오일", km: 40000, months: 24 },
+      { name: "브레이크 패드", km: 30000, months: 18 },
+      { name: "타이어", km: 40000, months: 24 },
+      { name: "에어컨 필터", km: 15000, months: 6 },
+      { name: "와이퍼", km: 15000, months: 6 },
+      { name: "LPG 필터", km: 40000, months: 24 },
+      { name: "배터리", km: 60000, months: 36 },
+      { name: "정기검사", km: 0, months: 12 },
+      { name: "기타 정비", km: 0, months: 0 }
+    ];
 
     const INCOME_CATS = ["일수 입금", "카드·앱", "현금", "기타 수입"];
     const EXPENSE_CATS = ["충전·주유", "식대", "세차", "정비·오일", "보험·세금", "기타 지출"];
@@ -1185,13 +1359,16 @@
 
       $("calendarView").hidden = curView !== "cal";
       $("listView").hidden = curView !== "list";
+      $("maintView").hidden = curView !== "maint";
       $("rankView").hidden = curView !== "rank";
       $("tabCalBtn").classList.toggle("active", curView === "cal");
       $("tabListBtn").classList.toggle("active", curView === "list");
+      $("tabMaintBtn").classList.toggle("active", curView === "maint");
       $("tabRankBtn").classList.toggle("active", curView === "rank");
 
       if (curView === "cal") renderCalendar(mk);
       else if (curView === "list") renderList(mItems);
+      else if (curView === "maint") renderMaint();
       else renderRankings();
     }
 
@@ -1477,7 +1654,191 @@
     });
     $("tabCalBtn").addEventListener("click", () => { curView = "cal"; renderAll(); });
     $("tabListBtn").addEventListener("click", () => { curView = "list"; renderAll(); });
+    $("tabMaintBtn").addEventListener("click", () => { curView = "maint"; renderAll(); });
     $("tabRankBtn").addEventListener("click", () => { curView = "rank"; renderAll(); });
+
+    // --- 정비 / 소모품 관리 ---
+    let maintItems = [];
+    let currentOdo = 0;
+    let editMaintId = null;
+
+    function loadMaint() {
+      try { maintItems = JSON.parse(localStorage.getItem(MAINT_KEY) || "[]"); }
+      catch (e) { maintItems = []; }
+      if (!Array.isArray(maintItems)) maintItems = [];
+      currentOdo = Number(localStorage.getItem(ODO_KEY) || 0) || 0;
+    }
+    function saveMaint() {
+      localStorage.setItem(MAINT_KEY, JSON.stringify(maintItems));
+      localStorage.setItem(ODO_KEY, String(currentOdo || 0));
+    }
+    function fmtKm(n) {
+      const v = Number(n || 0);
+      return v > 0 ? `${v.toLocaleString("ko-KR")} km` : "미입력";
+    }
+    function parseNum(s) {
+      return Number(String(s || "").replace(/[^0-9]/g, "")) || 0;
+    }
+    function addMonthsISO(iso, m) {
+      if (!iso || !m) return "";
+      const [y, mo, d] = iso.split("-").map(Number);
+      const dt = new Date(y, (mo - 1) + m, d);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+    function daysFromToday(iso) {
+      if (!iso) return null;
+      const now = new Date();
+      const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const [y, m, d] = iso.split("-").map(Number);
+      const t1 = new Date(y, m - 1, d).getTime();
+      return Math.round((t1 - t0) / 86400000);
+    }
+    function getMaintStatus(it) {
+      let state = "ok";
+      let texts = [];
+      if (it.nextDate) {
+        const diffD = daysFromToday(it.nextDate);
+        if (diffD !== null) {
+          if (diffD < 0) { state = "over"; texts.push(`${Math.abs(diffD)}일 지남`); }
+          else if (diffD === 0) { state = "over"; texts.push("오늘 예정"); }
+          else if (diffD <= 14) { if (state !== "over") state = "soon"; texts.push(`D-${diffD}`); }
+          else { texts.push(`D-${diffD}`); }
+        }
+      }
+      if (it.nextKm && currentOdo > 0) {
+        const diffK = Number(it.nextKm) - currentOdo;
+        if (diffK <= 0) { state = "over"; texts.push(`${Math.abs(diffK).toLocaleString("ko-KR")}km 초과`); }
+        else if (diffK <= 1000) { if (state !== "over") state = "soon"; texts.push(`${diffK.toLocaleString("ko-KR")}km 남음`); }
+        else { texts.push(`${diffK.toLocaleString("ko-KR")}km 남음`); }
+      }
+      const badge = state === "over" ? "교체 필요" : state === "soon" ? "곧 점검" : "정상";
+      return { state, badge, summary: texts.join(" · ") };
+    }
+    function renderMaint() {
+      $("odoValue").textContent = currentOdo > 0 ? fmtKm(currentOdo) : "미입력";
+      const list = $("maintList");
+      list.innerHTML = "";
+      if (!maintItems.length) {
+        const empty = document.createElement("div");
+        empty.className = "maint-empty";
+        empty.innerHTML = "아직 등록된 정비·소모품 기록이 없어요.<br>위 <strong>[+ 정비 기록]</strong>을 눌러 엔진오일·타이어·정기검사를 추가해 보세요!";
+        list.appendChild(empty);
+        return;
+      }
+      const sorted = [...maintItems].sort((a, b) => {
+        const ord = { over: 0, soon: 1, ok: 2 };
+        const sa = ord[getMaintStatus(a).state];
+        const sb = ord[getMaintStatus(b).state];
+        if (sa !== sb) return sa - sb;
+        return String(a.nextDate || "9999-99-99").localeCompare(String(b.nextDate || "9999-99-99"));
+      });
+      sorted.forEach((it) => {
+        const st = getMaintStatus(it);
+        const card = document.createElement("div");
+        card.className = `maint-card ${st.state === "over" ? "overdue" : st.state === "soon" ? "due-soon" : ""}`;
+        const nextParts = [];
+        if (it.nextDate) nextParts.push(`날짜 ${it.nextDate}`);
+        if (it.nextKm) nextParts.push(`${Number(it.nextKm).toLocaleString("ko-KR")}km`);
+        const metaParts = [];
+        if (it.date) metaParts.push(`최근 ${it.date}`);
+        if (it.km) metaParts.push(`${Number(it.km).toLocaleString("ko-KR")}km`);
+        if (it.cost) metaParts.push(fmtWon(it.cost));
+        if (it.memo) metaParts.push(it.memo);
+
+        card.innerHTML = `
+          <div class="maint-top">
+            <div class="maint-name">${it.item}</div>
+            <span class="maint-badge ${st.state}">${st.badge}${st.summary ? " · " + st.summary : ""}</span>
+          </div>
+          ${nextParts.length ? `<div class="maint-next">다음 예정: ${nextParts.join(" / ")}</div>` : ""}
+          ${metaParts.length ? `<div class="maint-meta">${metaParts.join(" · ")}</div>` : ""}
+        `;
+        card.addEventListener("click", () => openMaintModal(it));
+        list.appendChild(card);
+      });
+    }
+    function buildMaintChips(selectedName) {
+      const wrap = $("maintChips");
+      wrap.innerHTML = "";
+      MAINT_PRESETS.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip ${selectedName === p.name ? "active" : ""}`;
+        btn.textContent = p.name;
+        btn.addEventListener("click", () => {
+          wrap.querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
+          btn.classList.add("active");
+          $("maintItem").value = p.name === "기타 정비" ? "" : p.name;
+          const baseDate = $("maintDate").value || todayIso();
+          const baseKm = parseNum($("maintKm").value) || currentOdo;
+          if (p.months && !$("maintNextDate").value) $("maintNextDate").value = addMonthsISO(baseDate, p.months);
+          if (p.km && baseKm > 0 && !$("maintNextKm").value) $("maintNextKm").value = (baseKm + p.km).toLocaleString("ko-KR");
+        });
+        wrap.appendChild(btn);
+      });
+    }
+    function openMaintModal(item) {
+      editMaintId = item ? item.id : null;
+      $("maintModalTitle").textContent = item ? "정비 기록 수정" : "정비 / 소모품 기록";
+      $("maintItem").value = item ? item.item : "";
+      $("maintDate").value = item ? (item.date || todayIso()) : todayIso();
+      $("maintKm").value = item && item.km ? Number(item.km).toLocaleString("ko-KR") : (currentOdo > 0 ? currentOdo.toLocaleString("ko-KR") : "");
+      $("maintNextDate").value = item ? (item.nextDate || "") : "";
+      $("maintNextKm").value = item && item.nextKm ? Number(item.nextKm).toLocaleString("ko-KR") : "";
+      $("maintCost").value = item && item.cost ? Number(item.cost).toLocaleString("ko-KR") : "";
+      $("maintMemo").value = item ? (item.memo || "") : "";
+      $("delMaintBtn").hidden = !editMaintId;
+      buildMaintChips(item ? item.item : "");
+      $("maintBackdrop").hidden = false;
+    }
+    $("addMaintBtn").addEventListener("click", () => openMaintModal(null));
+    $("closeMaintBtn").addEventListener("click", () => { $("maintBackdrop").hidden = true; });
+    $("saveMaintBtn").addEventListener("click", () => {
+      const name = $("maintItem").value.trim();
+      if (!name) { showToast("항목 이름을 입력해 주세요."); return; }
+      const kmVal = parseNum($("maintKm").value);
+      const rec = {
+        id: editMaintId || `m_${Date.now()}`,
+        item: name,
+        date: $("maintDate").value || todayIso(),
+        km: kmVal,
+        nextDate: $("maintNextDate").value || "",
+        nextKm: parseNum($("maintNextKm").value),
+        cost: parseNum($("maintCost").value),
+        memo: $("maintMemo").value.trim()
+      };
+      if (kmVal > currentOdo) currentOdo = kmVal;
+      if (editMaintId) maintItems = maintItems.map((x) => (x.id === editMaintId ? rec : x));
+      else maintItems.unshift(rec);
+      saveMaint();
+      $("maintBackdrop").hidden = true;
+      renderMaint();
+      showToast("정비 기록을 저장했어요!");
+    });
+    $("delMaintBtn").addEventListener("click", () => {
+      if (!editMaintId) return;
+      maintItems = maintItems.filter((x) => x.id !== editMaintId);
+      saveMaint();
+      $("maintBackdrop").hidden = true;
+      renderMaint();
+      showToast("정비 기록을 삭제했어요.");
+    });
+    $("editOdoBtn").addEventListener("click", () => {
+      $("odoInput").value = currentOdo > 0 ? currentOdo.toLocaleString("ko-KR") : "";
+      $("odoBackdrop").hidden = false;
+    });
+    $("closeOdoBtn").addEventListener("click", () => { $("odoBackdrop").hidden = true; });
+    $("saveOdoBtn").addEventListener("click", () => {
+      currentOdo = parseNum($("odoInput").value);
+      saveMaint();
+      $("odoBackdrop").hidden = true;
+      renderMaint();
+      showToast("주행거리를 저장했어요!");
+    });
+    ["maintBackdrop", "odoBackdrop"].forEach((id) => {
+      $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).hidden = true; });
+    });
+    loadMaint();
     $("brandBtn").addEventListener("click", () => {
       $("profileNameInput").value = profile.name || "우리아빠 차계부";
       $("profileBackdrop").hidden = false;
