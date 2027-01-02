@@ -77,6 +77,44 @@
       flex-direction: column;
       gap: 8px;
     }
+    .rank-date-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 6px 8px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .rank-nav-btn {
+      border: 1px solid var(--line);
+      background: #F8FAFC;
+      color: var(--navy);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .rank-nav-btn.today {
+      background: var(--navy);
+      color: #FFF;
+      border-color: var(--navy);
+    }
+    .rank-date-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+      text-align: center;
+      background: #FFF;
+    }
     .maint-wrap {
       display: flex;
       flex-direction: column;
@@ -917,6 +955,12 @@
     </div>
 
     <div id="rankView" class="rank-wrap" hidden>
+      <div class="rank-date-bar">
+        <button type="button" class="rank-nav-btn" id="rankPrevBtn">◀ 전날</button>
+        <input type="date" class="rank-date-input" id="rankDateInput" aria-label="순위 날짜 선택">
+        <button type="button" class="rank-nav-btn" id="rankNextBtn">다음날 ▶</button>
+        <button type="button" class="rank-nav-btn today" id="rankTodayBtn">오늘</button>
+      </div>
       <div class="rank-card-top">
         <div>
           <div class="rank-toggle-label" id="rankMyName">내 이름: 우리아빠 차계부</div>
@@ -1408,15 +1452,27 @@
       } catch (e) {}
     }
 
+    let rankDate = todayIso();
+    function shiftIso(iso, deltaDays) {
+      const [y, m, d] = (iso || todayIso()).split("-").map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+
     async function renderRankings() {
       const box = $("rankList");
       const today = getTodayISO();
-      const myInc = getDailyIncome(today);
-      $("rankDateSub").textContent = `${today} 하루 총 수입만 공개 (지출·순수익 비공개)`;
-      box.innerHTML = `<div class="empty" style="padding:18px;">오늘 순위 불러오는 중…</div>`;
-      await syncDailyRank(today);
+      if (!rankDate) rankDate = today;
+      const target = rankDate;
+      const isToday = target === today;
+      if ($("rankDateInput")) $("rankDateInput").value = target;
+      const labelDate = isToday ? `오늘(${target})` : target;
+      const myInc = getDailyIncome(target);
+      $("rankDateSub").textContent = `${target} 하루 총 수입만 공개 (지출·순수익 비공개)`;
+      box.innerHTML = `<div class="empty" style="padding:18px;">${labelDate} 순위 불러오는 중…</div>`;
+      await syncDailyRank(target);
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/carbook_rankings?month=eq.${encodeURIComponent(today)}&select=user_id,display_name,income_total&order=income_total.desc&limit=50`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/carbook_rankings?month=eq.${encodeURIComponent(target)}&select=user_id,display_name,income_total&order=income_total.desc&limit=50`, {
           headers: { "apikey": OCR_KEY, "Authorization": `Bearer ${OCR_KEY}` },
         });
         if (!res.ok) throw new Error("table_not_ready");
@@ -1425,7 +1481,7 @@
 
         box.innerHTML = "";
         if (!list.length) {
-          box.innerHTML = `<div class="empty" style="padding:20px;">오늘(${today}) 첫 랭킹 주인공이 되어 보세요!<br>마감(수입)을 저장하면 하루 총 수입만 올라갑니다.</div>`;
+          box.innerHTML = `<div class="empty" style="padding:20px;">${labelDate} 기록된 순위가 아직 없어요.<br>마감(수입)을 저장하면 하루 총 수입만 올라갑니다.</div>`;
           return;
         }
         list.forEach((r, i) => {
@@ -1444,7 +1500,7 @@
           box.appendChild(item);
         });
       } catch (e) {
-        box.innerHTML = `<div class="empty" style="padding:20px;">순위를 잠시 불러오지 못했어요.<br><small>내 오늘 총 수입: ${fmtWon(myInc)}</small></div>`;
+        box.innerHTML = `<div class="empty" style="padding:20px;">순위를 잠시 불러오지 못했어요.<br><small>${labelDate} 내 총 수입: ${fmtWon(myInc)}</small></div>`;
       }
     }
 
@@ -1656,6 +1712,12 @@
     $("tabListBtn").addEventListener("click", () => { curView = "list"; renderAll(); });
     $("tabMaintBtn").addEventListener("click", () => { curView = "maint"; renderAll(); });
     $("tabRankBtn").addEventListener("click", () => { curView = "rank"; renderAll(); });
+    $("rankPrevBtn").addEventListener("click", () => { rankDate = shiftIso(rankDate, -1); renderRankings(); });
+    $("rankNextBtn").addEventListener("click", () => { rankDate = shiftIso(rankDate, 1); renderRankings(); });
+    $("rankTodayBtn").addEventListener("click", () => { rankDate = todayIso(); renderRankings(); });
+    $("rankDateInput").addEventListener("change", (e) => {
+      if (e.target.value) { rankDate = e.target.value; renderRankings(); }
+    });
 
     // --- 정비 / 소모품 관리 ---
     let maintItems = [];
